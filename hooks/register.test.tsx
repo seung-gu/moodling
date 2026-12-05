@@ -18,8 +18,8 @@ test('the corner shows the mood Claude picked, on every surface that has one', a
 
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...CORNER, surface })
-    // happy's open mouth
-    expect(await ui.find({ type: 'Text', text: /███   ███/ })).toBeDefined()
+    // happy's yellow
+    expect(JSON.stringify(await ui.drawn())).toContain('#FFD166')
     await ui.unmount()
   }
 })
@@ -29,26 +29,26 @@ test('a mood outside the four is refused and the corner keeps its mood', async $
   expect(JSON.stringify(answer)).toContain('mood must be one of')
 
   const ui = await $.ui.mount({ ...CORNER, surface: 'terminal' })
-  // neutral's closed mouth
-  expect(await ui.find({ type: 'Text', text: /███▄▄▄███/ })).toBeDefined()
+  // neutral's lavender
+  expect(JSON.stringify(await ui.drawn())).toContain('#A9A6FF')
   await ui.unmount()
 })
 
 test('/mood hides the character and shows it again', async $ => {
   await $.command.run(MOOD_COMMAND)
   let ui = await $.ui.mount({ ...CORNER, surface: 'terminal' })
-  expect(await ui.find({ type: 'Text', text: /█████████/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text' })).toBeUndefined()
   await ui.unmount()
 
   await $.command.run(MOOD_COMMAND)
   ui = await $.ui.mount({ ...CORNER, surface: 'terminal' })
-  expect(await ui.find({ type: 'Text', text: /█████████/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text' })).toBeDefined()
   await ui.unmount()
 })
 
 test('no room above the prompt: the character waits', async $ => {
   const ui = await $.ui.mount({ ...CORNER, surface: 'terminal', props: { ...CORNER.props, floatRows: 3 } })
-  expect(await ui.find({ type: 'Text', text: /█████████/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text' })).toBeUndefined()
   await ui.unmount()
 })
 

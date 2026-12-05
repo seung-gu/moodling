@@ -1,15 +1,15 @@
 # moodling
 
-A little block-art character that sits beside your Claude Code session and shows how Claude feels after each reply.
+A little block-art mochi that sits beside your Claude Code session and shows how Claude feels after each reply.
 
 ```
-   neutral       happy         focused       troubled
- ▄▄     ▄▄    ▄▄     ▄▄    ▄▄     ▄▄    ▄▄     ▄▄ ▗
- █████████    █████████    █████████    █████████ ▐
- ██ ███ ██    ██▄███▄██    ██▀███▀██    █▀ ███ ▀█
- ███▄▄▄███    ███   ███    ███▄▄▄███    ████ ████
- ▀███████▀    ▀███████▀    ▀███████▀    ▀███████▀
-  ▀▀   ▀▀      ▀▀   ▀▀      ▀▀   ▀▀      ▀▀   ▀▀
+   neutral        happy          focused        troubled
+   █████          █████          █████          █████    █
+ █████████      █████████      █████████      █████████
+███ ███ ███    ███ ███ ███    ███▀███▀███    ██▀▄███▄▀██
+█████▀█████    ████▀█▀████    ████▀▀▀████    ████▀▄▀████
+███████████    ████▄▄▄████    ███████████    ███████████
+ █████████      █████████      █████████      █████████
 ```
 
 At the end of every reply Claude picks one of four moods for itself. The character changes its face and color to match, blinks now and then while idle, and hops while Claude is working. Each session has its own character.

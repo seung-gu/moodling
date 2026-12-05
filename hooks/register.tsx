@@ -25,28 +25,54 @@ const frame = atom({ plugin: 'moodling', key: 'frame' } as const, {
   isBlinking: false,
 })
 
-type Look = { eyes: string; mouth: string; color: string; hasSweat?: true }
+// The character is drawn in dots, two to a terminal cell (top and bottom), one string per dot
+// row: '█' body, 'P' cheek, 'S' sweat, '·' a hole in the face, ' ' nothing.
+// Its outline sits on cell boundaries, so no half cell ever touches the outside.
+type Look = { eyes: [string, string]; lower: [string, string, string, string]; color: string }
+
+const CHEEK = '#FF9BB3'
+const SWEAT = '#D6ECFF'
+const HEAD = ['   █████     ', '   █████     ', ' █████████   ', ' █████████   ']
+const CHIN = [' █████████   ', ' █████████   ']
+const SHUT_EYES: Look['eyes'] = ['███████████  ', '██···█···██  ']
 
 const LOOKS: Record<Mood, Look> = {
-  neutral: { eyes: '██ ███ ██', mouth: '███▄▄▄███', color: '#A9A6FF' },
-  happy: { eyes: '██▄███▄██', mouth: '███   ███', color: '#FFD166' },
-  focused: { eyes: '██▀███▀██', mouth: '███▄▄▄███', color: '#6FCF97' },
-  troubled: { eyes: '█▀ ███ ▀█', mouth: '████ ████', color: '#7CB8FF', hasSweat: true },
+  neutral: {
+    eyes: ['███·███·███  ', '███·███·███  '],
+    lower: ['█PP█████PP█  ', '█PP██·██PP█  ', '███████████  ', '███████████  '],
+    color: '#A9A6FF',
+  },
+  happy: {
+    eyes: ['███·███·███  ', '███·███·███  '],
+    lower: ['█PP█████PP█  ', '█PP█·█·█PP█  ', '████···████  ', '███████████  '],
+    color: '#FFD166',
+  },
+  focused: {
+    eyes: ['███████████  ', '███·███·███  '],
+    lower: ['█PP█████PP█  ', '█PP█···█PP█  ', '███████████  ', '███████████  '],
+    color: '#6FCF97',
+  },
+  troubled: {
+    eyes: ['███·███·███  ', '██·█████·██  '],
+    lower: ['█PP██·██PP█  ', '█PP█·█·█PP█  ', '███████████  ', '███████████  '],
+    color: '#7CB8FF',
+  },
 }
-const SHUT_EYES = '██▄███▄██'
 
-/** The character as text rows, seven tall: a blank row above it, or below it while lifted. */
-function draw(look: Look, { isLifted, isBlinking }: Frame): string[] {
-  const sweat = look.hasSweat ? [' ▗', ' ▐'] : ['  ', '  ']
-  const body = [
-    ` ▄▄     ▄▄ ${sweat[0]}`,
-    ` █████████ ${sweat[1]}`,
-    ` ${isBlinking ? SHUT_EYES : look.eyes}   `,
-    ` ${look.mouth}   `,
-    ' ▀███████▀   ',
-    '  ▀▀   ▀▀    ',
-  ]
-  return isLifted ? [...body, ''] : ['', ...body]
+/** A dot's color, or undefined where the terminal's own background shows. */
+function dotColor(dot: string | undefined, look: Look): string | undefined {
+  if (dot === '█') return look.color
+  if (dot === 'P') return CHEEK
+  if (dot === 'S') return SWEAT
+  return undefined
+}
+
+/** The character as dot rows, fourteen tall: a blank cell row above it, or below it while lifted. */
+function draw(look: Look, mood: Mood, { isLifted, isBlinking }: Frame): string[] {
+  const head = mood === 'troubled' ? HEAD.map((row, i) => (i < 2 ? `${row.slice(0, -1)}S` : row)) : HEAD
+  const body = [...head, ...(isBlinking ? SHUT_EYES : look.eyes), ...look.lower, ...CHIN]
+  const blank = ['', '']
+  return isLifted ? [...body, ...blank] : [...blank, ...body]
 }
 
 export const register: Register = on => {
@@ -132,14 +158,29 @@ export const register: Register = on => {
     const { floatRows, floatColumns } = e.props
     if (!(await read($, isShown)) || floatRows < HEIGHT || floatColumns < WIDTH) return next(e)
     const { Box, Text } = $.ui.resolve(e)
-    const look = LOOKS[await read($, mood)]
-    const rows = draw(look, await read($, frame))
+    const current = await read($, mood)
+    const look = LOOKS[current]
+    const dots = draw(look, current, await read($, frame))
+    // A cell whose two dots share a color is that color's background, which every terminal
+    // fills edge to edge; macOS Terminal leaves seams around block glyphs. A half cell is a
+    // glyph, and only ever inside the face: an empty half is the glyph in the terminal's
+    // background (inverse), so the slivers around it show the face's color.
+    const paint = (top: string | undefined, bottom: string | undefined) => {
+      if (top === bottom) return top ? <Text backgroundColor={top}> </Text> : <Text> </Text>
+      if (!top) return <Text color={bottom} inverse>▀</Text>
+      if (!bottom) return <Text color={top} inverse>▄</Text>
+      return <Text color={top} backgroundColor={bottom}>▀</Text>
+    }
+    const rows: [string, string][] = []
+    for (let i = 0; i < dots.length; i += 2) rows.push([dots[i] ?? '', dots[i + 1] ?? ''])
 
     return (
       <Box width={0}>
         <Box position="absolute" anchor="above" right={0} flexDirection="column">
-          {rows.map(row => (
-            <Text color={look.color}>{row || ' '}</Text>
+          {rows.map(([top, bottom]) => (
+            <Text>
+              {Array.from({ length: WIDTH }, (_, x) => paint(dotColor(top[x], look), dotColor(bottom[x], look)))}
+            </Text>
           ))}
         </Box>
       </Box>
