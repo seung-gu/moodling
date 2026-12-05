@@ -2,15 +2,9 @@
 
 A little block-art mochi that sits beside your Claude Code session and shows how Claude feels after each reply.
 
-```
-   neutral        happy          focused        troubled
-   █████          █████          █████          █████    █
- █████████      █████████      █████████      █████████
-███ ███ ███    ███ ███ ███    ███▀███▀███    ██▀▄███▄▀██
-█████▀█████    ████▀█▀████    ████▀▀▀████    ████▀▄▀████
-███████████    ████▄▄▄████    ███████████    ███████████
- █████████      █████████      █████████      █████████
-```
+![A yellow mochi above the prompt after Claude answers happily](assets/screenshot.png)
+
+![The mochi in its four moods: neutral, happy, focused and troubled](assets/moods.png)
 
 At the end of every reply Claude picks one of four moods for itself. The character changes its face and color to match, blinks now and then while idle, and hops while Claude is working. Each session has its own character.
 

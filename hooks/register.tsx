@@ -26,7 +26,8 @@ const frame = atom({ plugin: 'moodling', key: 'frame' } as const, {
 })
 
 // The character is drawn in dots, two to a terminal cell (top and bottom), one string per dot
-// row: '█' body, 'P' cheek, 'S' sweat, '·' a hole in the face, ' ' nothing.
+// row: '█' body, 'P' cheek, 'S' sweat, '·' a hole in the face, ' ' nothing. Any other character
+// is a letter drawn in the face, on both dots of its cell: a curve no half cell can draw.
 // Its outline sits on cell boundaries, so no half cell ever touches the outside.
 type Look = { eyes: [string, string]; lower: [string, string, string, string]; color: string }
 
@@ -44,7 +45,7 @@ const LOOKS: Record<Mood, Look> = {
   },
   happy: {
     eyes: ['███·███·███  ', '███·███·███  '],
-    lower: ['█PP█████PP█  ', '█PP█·█·█PP█  ', '████···████  ', '███████████  '],
+    lower: ['█PP██ᴗ██PP█  ', '█PP██ᴗ██PP█  ', '███████████  ', '███████████  '],
     color: '#FFD166',
   },
   focused: {
@@ -60,6 +61,11 @@ const LOOKS: Record<Mood, Look> = {
 }
 
 /** A dot's color, or undefined where the terminal's own background shows. */
+/** Whether a dot is part of a letter drawn in the face. */
+function isLetter(dot: string | undefined): dot is string {
+  return dot !== undefined && !'█PS· '.includes(dot)
+}
+
 function dotColor(dot: string | undefined, look: Look): string | undefined {
   if (dot === '█') return look.color
   if (dot === 'P') return CHEEK
@@ -179,7 +185,16 @@ export const register: Register = on => {
         <Box position="absolute" anchor="above" right={0} flexDirection="column">
           {rows.map(([top, bottom]) => (
             <Text>
-              {Array.from({ length: WIDTH }, (_, x) => paint(dotColor(top[x], look), dotColor(bottom[x], look)))}
+              {Array.from({ length: WIDTH }, (_, x) =>
+                // A letter is the terminal's background on the face's color, like the holes.
+                isLetter(top[x]) ? (
+                  <Text color={look.color} inverse>
+                    {top[x]}
+                  </Text>
+                ) : (
+                  paint(dotColor(top[x], look), dotColor(bottom[x], look))
+                ),
+              )}
             </Text>
           ))}
         </Box>
