@@ -1,5 +1,13 @@
 {
   "name": "moodling",
-  "owner": { "name": "seung-gu" },
-  "plugins": [{ "name": "moodling", "source": "./" }]
+  "owner": {
+    "name": "seung-gu"
+  },
+  "description": "moodling: a block-art character that shows how Claude feels after each reply.",
+  "plugins": [
+    {
+      "name": "moodling",
+      "source": "./"
+    }
+  ]
 }

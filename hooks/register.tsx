@@ -105,7 +105,7 @@ export const register: Register = on => {
     hopTicks = 2
 
     return { result: 'ok' }
-  })
+  }).catch(($, e, next) => (next.called ? next(e) : { deny: 'set_mood failed' }))
 
   on('turn.start', ($, e, next) => {
     if (e.agentId === undefined) isWorking = true

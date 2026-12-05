@@ -1,6 +1,9 @@
 {
   "name": "moodling",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A little block-art character beside your Claude Code session that shows how Claude feels after each reply.",
+  "author": {
+    "name": "seung-gu"
+  },
   "types": "./types/index.d.ts"
 }
