@@ -1,0 +1,5 @@
+{
+  "name": "moodling",
+  "owner": { "name": "seung-gu" },
+  "plugins": [{ "name": "moodling", "source": "./" }]
+}

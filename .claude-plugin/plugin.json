@@ -1,0 +1,6 @@
+{
+  "name": "moodling",
+  "version": "0.1.0",
+  "description": "A little block-art character beside your Claude Code session that shows how Claude feels after each reply.",
+  "types": "./types/index.d.ts"
+}
